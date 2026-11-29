@@ -4118,7 +4118,6 @@ dependencies = [
  "pest_derive",
  "plotters",
  "pretty_assertions",
- "proc-macro2",
  "rand 0.9.2",
  "rayon",
  "rodio",
