@@ -293,19 +293,20 @@ args = [
     "oci",
     "push",
     "ghcr.io/twitchax/kord:latest",
-    "--file",
     "target/wasm32-wasip2/release/kord.wasm",
 ]
 
 [tasks.rename-npm-package]
 dependencies = ["build-npm", "install-sd"]
 cwd = "pkg"
+workspace = false
 command = "sd"
 args = ["\"name\": \"kord\"", "\"name\": \"kordweb\"", "package.json"]
 
 [tasks.publish-npm]
 dependencies = ["rename-npm-package"]
 cwd = "pkg"
+workspace = false
 command = "npm"
 args = ["publish", "--access", "public"]
 
