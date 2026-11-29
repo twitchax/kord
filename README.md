@@ -369,7 +369,7 @@ cargo make docker-run
 
 ### Fly.io Deployment
 
-This assumes there is a `fly.toml` file in the `.hidden` directory.
+CI deploys the site whenever a `v*` tag is pushed (the `deploy_web` job, which needs the `FLY_API_TOKEN` repo secret). To deploy by hand from the repo-root `fly.toml`:
 
 ```bash
 cargo make fly-deploy

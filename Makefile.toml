@@ -346,4 +346,4 @@ args = ["run", "-it", "--rm", "-p", "8080:3000", "twitchax/kord-web"]
 cwd = "."
 workspace = false
 command = "fly"
-args = ["deploy", "-c", ".hidden/fly.toml", "--local-only"]
+args = ["deploy", "-c", "fly.toml", "--local-only"]

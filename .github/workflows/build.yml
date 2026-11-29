@@ -142,3 +142,17 @@ jobs:
         with:
           name: kord_wasm32-wasip2
           path: target/wasm32-wasip2/release/kord.wasm
+
+  # Deploying from release tags keeps "released" and "deployed" from drifting
+  # apart. The image builds on Fly's remote builder, not this runner.
+  deploy_web:
+    needs: test
+    name: Deploy kord.twitchax.com
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only -c fly.toml
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

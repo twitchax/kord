@@ -234,7 +234,7 @@ cargo make docker-run
 
 ### Fly.io
 
-Deploy:
+Pushing a `v*` tag deploys through CI (`deploy_web` in `.github/workflows/build.yml`). Manual deploy (builds locally from the repo-root `fly.toml`):
 ```bash
 cargo make fly-deploy
 ```
