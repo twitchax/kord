@@ -102,7 +102,7 @@ jobs:
   build_macos:
     needs: test
     name: Build MacOS
-    runs-on: macos-14
+    runs-on: macos-latest
     if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4
