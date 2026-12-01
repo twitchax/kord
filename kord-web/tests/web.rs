@@ -168,3 +168,49 @@ async fn test_listen_page_loads() {
     assert!(results.is_ok(), "Results sections should be queryable");
     assert_eq!(results.unwrap().length(), 4, "Should have 4 results sections (pitches, frequency space, notes, chords)");
 }
+
+/// Test that typing in the guess page's notes field doesn't also play the piano.
+///
+/// The piano's letter shortcuts listen on `window`, so before the fix typing `E`
+/// into the field also added D#4 to it.
+#[wasm_bindgen_test]
+async fn test_guess_page_typing_skips_piano_shortcuts() {
+    use leptos::{mount::mount_to, wasm_bindgen::JsCast};
+    use web_sys::{HtmlElement, HtmlInputElement, KeyboardEvent, KeyboardEventInit};
+
+    // Earlier tests leave their pages mounted, so mount into a fresh container
+    // and look up elements inside it.
+    let document = document();
+    let container: HtmlElement = document.create_element("div").unwrap().unchecked_into();
+    document.body().unwrap().append_child(&container).unwrap();
+    let _handle = mount_to(container.clone(), GuessPage);
+
+    tick().await;
+
+    let input: HtmlInputElement = container.query_selector("#guess-notes").unwrap().expect("notes input should exist").unchecked_into();
+    let piano = container.query_selector(".kord-piano").unwrap().expect("piano should exist");
+
+    let press_e = || {
+        let init = KeyboardEventInit::new();
+        init.set_key("e");
+        init.set_bubbles(true);
+        KeyboardEvent::new_with_keyboard_event_init_dict("keydown", &init).unwrap()
+    };
+    let release_e = || {
+        let init = KeyboardEventInit::new();
+        init.set_key("e");
+        init.set_bubbles(true);
+        KeyboardEvent::new_with_keyboard_event_init_dict("keyup", &init).unwrap()
+    };
+
+    input.dispatch_event(&press_e()).unwrap();
+    input.dispatch_event(&release_e()).unwrap();
+    tick().await;
+    assert_eq!(input.value(), "", "typing in the notes field should not trigger piano shortcuts");
+
+    // Outside a text field the same key still plays the piano.
+    piano.dispatch_event(&press_e()).unwrap();
+    piano.dispatch_event(&release_e()).unwrap();
+    tick().await;
+    assert_eq!(input.value(), "D#4", "the E shortcut should add D#4 when not typing");
+}

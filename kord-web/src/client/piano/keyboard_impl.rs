@@ -12,7 +12,19 @@ use std::{
     rc::Rc,
 };
 use thaw_utils::ArcOneCallback;
-use web_sys::KeyboardEvent;
+use wasm_bindgen::JsCast;
+use web_sys::{HtmlElement, KeyboardEvent};
+
+/// Whether a keystroke is aimed at a text field, where its letters belong to the
+/// field rather than the piano. The listeners sit on `window`, so without this
+/// check typing `E` into the guess page's notes input also adds D#4 to it.
+fn targets_text_field(ev: &KeyboardEvent) -> bool {
+    let Some(element) = ev.target().and_then(|target| target.dyn_into::<HtmlElement>().ok()) else {
+        return false;
+    };
+
+    element.is_content_editable() || matches!(element.tag_name().as_str(), "INPUT" | "TEXTAREA" | "SELECT")
+}
 
 pub fn setup_keyboard_listeners(midi_player: Rc<MidiPlayer>, on_key_press: ArcOneCallback<Note>, pressed_notes: RwSignal<HashSet<String>>) {
     // Build the key -> base note map (C4..C5)
@@ -44,7 +56,7 @@ pub fn setup_keyboard_listeners(midi_player: Rc<MidiPlayer>, on_key_press: ArcOn
         let mp = midi_player.clone();
         let on_press = on_key_press.clone();
         let cleanup = use_event_listener(leptos::prelude::window(), leptos::ev::keydown, move |ev: KeyboardEvent| {
-            if ev.repeat() {
+            if ev.repeat() || targets_text_field(&ev) {
                 return;
             }
             let key = ev.key().to_lowercase();

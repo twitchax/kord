@@ -37,6 +37,8 @@ serde = { version = "1", features = ["derive"], optional = true }
 [dev-dependencies]
 wasm-bindgen = { version = "=0.2.100" }
 wasm-bindgen-test = { version = "0.3" }
+# The browser tests synthesize key presses.
+web-sys = { version = "0.3", features = ["KeyboardEventInit"] }
 
 [features]
 default = ["kord_loader_mel"]
