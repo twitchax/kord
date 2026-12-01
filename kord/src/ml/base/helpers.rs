@@ -299,4 +299,3 @@ pub fn logits_to_predictions(probabilities: &[f32], thresholds: &[f32]) -> Vec<f
 
     predictions
 }
-

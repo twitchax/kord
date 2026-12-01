@@ -749,7 +749,11 @@ fn start(args: Args) -> Void {
                         folded[pitch_class] += val;
                     }
                     folded
-                }.into_iter().enumerate().map(|(k, v)| (k as f32, v)).collect::<Vec<_>>();
+                }
+                .into_iter()
+                .enumerate()
+                .map(|(k, v)| (k as f32, v))
+                .collect::<Vec<_>>();
                 plot_frequency_space(&folded_convolution_space, "KordItem Folded Note-Binned Convolution Space", &folded_convolution_file_name, 0.0, 12.0);
 
                 // Plot mel space.

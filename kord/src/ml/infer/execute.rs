@@ -44,21 +44,23 @@ struct InferenceState {
     thresholds: Vec<f32>,
 }
 
-static INFERENCE_STATE: LazyLock<Mutex<InferenceState>> = LazyLock::new(|| Mutex::new({
-    let device = NdArrayDevice::Cpu;
+static INFERENCE_STATE: LazyLock<Mutex<InferenceState>> = LazyLock::new(|| {
+    Mutex::new({
+        let device = NdArrayDevice::Cpu;
 
-    let config = TrainConfig::load_binary(CONFIG).expect("Could not load the config from within the binary");
+        let config = TrainConfig::load_binary(CONFIG).expect("Could not load the config from within the binary");
 
-    let recorder = BinBytesRecorder::<StorePrecisionSettings>::new()
-        .load(Vec::from_iter(STATE_BINCODE.iter().cloned()), &device)
-        .expect("Could not load the state from within the binary");
+        let recorder = BinBytesRecorder::<StorePrecisionSettings>::new()
+            .load(Vec::from_iter(STATE_BINCODE.iter().cloned()), &device)
+            .expect("Could not load the state from within the binary");
 
-    let model = KordModel::<NdArray<f32>>::new(&device, config.mha_heads, config.dropout, config.trunk_hidden_size).load_record(recorder);
+        let model = KordModel::<NdArray<f32>>::new(&device, config.mha_heads, config.dropout, config.trunk_hidden_size).load_record(recorder);
 
-    let thresholds: Vec<f32> = serde_json::from_slice(THRESHOLDS_JSON).expect("failed to deserialize thresholds");
+        let thresholds: Vec<f32> = serde_json::from_slice(THRESHOLDS_JSON).expect("failed to deserialize thresholds");
 
-    InferenceState { model, thresholds }
-}));
+        InferenceState { model, thresholds }
+    })
+});
 
 /// Run ML inference on audio data and return detected pitches and chord candidates.
 ///
