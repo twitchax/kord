@@ -5,6 +5,10 @@ WASM_TEST_BROWSER = { value = "firefox", condition = { env_not_set = [
     "WASM_TEST_BROWSER",
 ] } }
 EPOCHS = { value = "64", condition = { env_not_set = ["EPOCHS"] } }
+# The native feature set that tests, coverage and lints share. kord's features
+# include mutually exclusive choices (precision, loader, target), so
+# `--all-features` does not build.
+NATIVE_FEATURES = "ml_train ml_infer ml_sample_process"
 
 [tasks.install-cargo-binstall]
 # In CI, this is installed by the cargo-bins/cargo-binstall@main action
@@ -83,6 +87,43 @@ args = ["kord-web/**/*.rs"]
 workspace = false
 dependencies = ["fmt-rust", "fmt-leptos"]
 
+[tasks.fmt-check-rust]
+cwd = "."
+workspace = false
+command = "cargo"
+args = ["fmt", "--check"]
+
+[tasks.fmt-check-leptos]
+cwd = "."
+workspace = false
+dependencies = ["install-leptosfmt"]
+command = "leptosfmt"
+args = ["--check", "kord-web/**/*.rs"]
+
+[tasks.fmt-check]
+workspace = false
+dependencies = ["fmt-check-rust", "fmt-check-leptos"]
+
+[tasks.clippy]
+cwd = "."
+workspace = false
+command = "cargo"
+args = ["clippy", "--workspace", "--all-targets", "--features", "${NATIVE_FEATURES}", "--", "-D", "warnings"]
+
+# kord-web's browser and server halves sit behind the `hydrate` and `ssr`
+# features, which the workspace pass leaves off, so each gets its own pass.
+[tasks.clippy-hydrate]
+cwd = "."
+workspace = false
+command = "cargo"
+args = ["clippy", "-p", "kord-web", "--all-targets", "--target", "wasm32-unknown-unknown", "--features", "hydrate", "--", "-D", "warnings"]
+
+[tasks.clippy-ssr]
+cwd = "."
+workspace = false
+command = "cargo"
+args = ["clippy", "-p", "kord-web", "--all-targets", "--features", "ssr", "--", "-D", "warnings"]
+
 [tasks.build]
 cwd = "."
 workspace = false
@@ -94,7 +135,7 @@ cwd = "."
 workspace = false
 dependencies = ["install-nextest"]
 command = "cargo"
-args = ["nextest", "run", "--features", "ml_train ml_infer ml_sample_process"]
+args = ["nextest", "run", "--features", "${NATIVE_FEATURES}"]
 
 [tasks.test-wasm]
 cwd = "kord"
@@ -126,6 +167,20 @@ args = ["nextest", "run", "--lib"]
 [tasks.test-all]
 workspace = false
 dependencies = ["test", "test-web-server", "test-web-client", "test-wasm"]
+
+# Check and clippy stop before codegen. On nightly-2026-07-14, thaw's SSR code
+# overflowed the query depth limit only while generating code, so the deploy
+# broke while CI stayed green. This debug build reproduces that failure.
+[tasks.build-ssr]
+cwd = "."
+workspace = false
+command = "cargo"
+args = ["build", "-p", "kord-web", "--features", "ssr"]
+
+# The gate: CI's Test job runs this; run it locally before pushing.
+[tasks.ci]
+workspace = false
+dependencies = ["fmt-check", "clippy", "clippy-hydrate", "clippy-ssr", "build-ssr", "test-all"]
 
 # ML Training tasks
 
@@ -173,7 +228,7 @@ args = [
     "llvm-cov",
     "nextest",
     "--features",
-    "ml_train ml_infer ml_sample_process",
+    "${NATIVE_FEATURES}",
     "--workspace",
     "--lcov",
     "--output-path",
@@ -190,7 +245,7 @@ args = [
     "llvm-cov",
     "nextest",
     "--features",
-    "ml_train ml_infer ml_sample_process",
+    "${NATIVE_FEATURES}",
     "--workspace",
     "--html",
 ]

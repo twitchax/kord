@@ -135,7 +135,7 @@ wasmtime run ghcr.io/twitchax/kord:latest describe Am7
 - When editing code, validate with targeted checks:
   - Core: `cargo make test`
   - Web: `cd kord-web && cargo check --features ssr,hydrate`
-  - Full workspace checks are good before PRs: `cargo make test` + `cargo check`.
+  - Before pushing: `cargo make ci`, the same gate CI runs (fmt check, clippy, the SSR build, all tests).
 
 ### SSR/Hydrate Gotchas
 - Prefer pointer events for cross-input support; ensure release/cancel stops any audio.

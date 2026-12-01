@@ -20,12 +20,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@nightly
         with:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: clippy, rustfmt
       - uses: cargo-bins/cargo-binstall@main
       - uses: Swatinem/rust-cache@v2
         with:
           cache-all-crates: "true"
       - run: cargo binstall cargo-make --force --no-confirm
-      - run: cargo make test-all
+      - run: cargo make ci
 
   codecov:
     needs: test

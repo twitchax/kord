@@ -8,6 +8,12 @@
 cargo make test
 ```
 
+Before pushing, run the same gate CI runs: format check, clippy on the native, hydrate and SSR builds, the SSR debug build, and every test suite.
+
+```bash
+cargo make ci
+```
+
 ### Platform-Specific Setup: libtorch on Windows
 
 If you need GPU training support with the `tch` backend on Windows, you'll need to install libtorch manually:
