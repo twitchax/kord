@@ -114,7 +114,7 @@ Before running the release process, ensure you have:
 
 - ✅ **crates.io authentication**: `cargo login` with your API token
 - ✅ **npm authentication**: `npm login` or `npm adduser`
-- ✅ **GitHub Container Registry authentication**: `docker login ghcr.io -u USERNAME`
+- ✅ **GitHub Container Registry authentication**: a GitHub token with `write:packages`, passed to wkg through `WKG_OCI_USERNAME` / `WKG_OCI_PASSWORD` (see [Publish to OCI Registry](#publish-to-oci-registry-github-container-registry))
 - ✅ **wasm32-wasip2 target**: `rustup target add wasm32-wasip2`
 - ✅ **Required tools** (prefer cargo-binstall for speed):
   ```bash
@@ -214,7 +214,10 @@ cargo make publish-oci
 > **Prerequisites**:
 > - Install the `wasm32-wasip2` target: `rustup target add wasm32-wasip2`
 > - Install `wkg` tool: `cargo install wkg`
-> - Authenticate with GitHub Container Registry: `docker login ghcr.io`
+> - Authenticate wkg with a GitHub token that has `write:packages` (`gh auth refresh -h github.com -s write:packages`):
+>   `WKG_OCI_USERNAME=<github user> WKG_OCI_PASSWORD="$(gh auth token)" cargo make publish-oci`.
+>   wkg looks for docker's login in `~/.docker/config.json`; snap's Docker keeps it under `~/snap/docker/`, so wkg pushes anonymously and gets a 401.
+> - A package's first push creates it **private**; make it public in its GitHub package settings.
 >
 > The package will be available at `ghcr.io/twitchax/kord:latest` and can be run with any WASI-compatible runtime like Wasmtime or wkg.
 

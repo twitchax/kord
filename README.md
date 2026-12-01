@@ -62,6 +62,8 @@ With Wasmtime:
 $ wasmtime run ghcr.io/twitchax/kord:latest describe Am7
 ```
 
+The binary imports WASI's still-unstable `exit-with-code`. Wasmtime 51 runs it as is; older releases (41, for one) need `-S cli-exit-with-code=y`.
+
 With wkg (WebAssembly Package Manager):
 
 ```bash
